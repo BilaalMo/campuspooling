@@ -1,4 +1,5 @@
 """Sign up, log in and log out."""
+import functools
 import sqlite3
 from datetime import datetime
 
@@ -19,6 +20,17 @@ def load_logged_in_user():
         g.user = None
     else:
         g.user = get_db().execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+
+
+def login_required(view):
+    # put @login_required on any page that needs an account
+    @functools.wraps(view)
+    def wrapped_view(**kwargs):
+        if g.user is None:
+            flash("Log in first")
+            return redirect("/login")
+        return view(**kwargs)
+    return wrapped_view
 
 
 @bp.route("/")
@@ -81,3 +93,9 @@ def login():
 def logout():
     session.clear()
     return redirect("/login")
+
+
+@bp.route("/account")
+@login_required
+def account():
+    return render_template("account.html")

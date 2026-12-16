@@ -9,7 +9,7 @@
   <header>
     <a href="/">CampusPool</a>
     {% if g.user %}
-      <span>{{ g.user["name"] }}</span>
+      <a href="/account">{{ g.user["name"] }}</a>
       <form method="post" action="/logout">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button>Log out</button>
