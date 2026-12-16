@@ -1,12 +1,11 @@
-from flask import Flask
+# run locally with: python app.py
+import os
 
-app = Flask(__name__)
+from campuspool import create_app
 
-
-@app.route("/health")
-def health():
-    return {"ok": True}
-
+app = create_app()
 
 if __name__ == "__main__":
-    app.run(port=5001, debug=True)
+    # 5000 is taken by airplay on mac
+    port = int(os.environ.get("PORT", 5001))
+    app.run(host="127.0.0.1", port=port, debug=True)
