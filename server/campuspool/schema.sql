@@ -3,5 +3,6 @@ CREATE TABLE IF NOT EXISTS users (
   name          TEXT NOT NULL,
   email         TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
+  consent_at    TEXT NOT NULL,
   created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

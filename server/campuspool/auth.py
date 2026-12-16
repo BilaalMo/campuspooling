@@ -1,5 +1,6 @@
 """Sign up (log in comes next)."""
 import sqlite3
+from datetime import datetime
 
 import bcrypt
 from flask import Blueprint, flash, redirect, render_template, request
@@ -24,8 +25,11 @@ def register():
     # lowercase so A@x and a@x count as the same account
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
+    consent = request.form.get("consent")  # "on" if ticked
 
     error = validate_name(name) or validate_email(email) or validate_password(password)
+    if error is None and consent != "on":
+        error = "You need to agree to how we use your data"
     if error:
         return render_template("register.html", error=error, name=name, email=email), 400
 
@@ -33,8 +37,8 @@ def register():
     password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
     try:
         get_db().execute(
-            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-            (name, email, password_hash),
+            "INSERT INTO users (name, email, password_hash, consent_at) VALUES (?, ?, ?, ?)",
+            (name, email, password_hash, datetime.now().isoformat(timespec="seconds")),
         )
     except sqlite3.IntegrityError:
         # email column is UNIQUE so the db stops duplicates

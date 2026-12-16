@@ -6,6 +6,10 @@
     <label>Name <input name="name" value="{{ name or '' }}" required></label>
     <label>Email <input name="email" type="email" value="{{ email or '' }}" required></label>
     <label>Password <input name="password" type="password" required></label>
+    <label>
+      <input type="checkbox" name="consent">
+      I agree to CampusPool storing my name and email so other students on my lifts can see who I am
+    </label>
     <button>Sign up</button>
   </form>
 {% endblock %}

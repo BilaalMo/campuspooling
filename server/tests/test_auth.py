@@ -1,5 +1,8 @@
-def sign_up(client, name="Priya", email="priya@cardiffmet.ac.uk", password="carpool2026"):
-    return client.post("/register", data={"name": name, "email": email, "password": password})
+def sign_up(client, name="Priya", email="priya@cardiffmet.ac.uk", password="carpool2026", consent="on"):
+    data = {"name": name, "email": email, "password": password}
+    if consent:
+        data["consent"] = consent
+    return client.post("/register", data=data)
 
 
 def test_sign_up_page_loads(client):
@@ -43,3 +46,14 @@ def test_email_case_doesnt_make_a_second_account(client):
     sign_up(client)
     response = sign_up(client, email="PRIYA@cardiffmet.ac.uk")
     assert b"already exists" in response.data
+
+
+def test_no_consent_no_account(client, db):
+    response = sign_up(client, consent=None)
+    assert response.status_code == 400
+    assert db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
+
+
+def test_consent_time_is_saved(client, db):
+    sign_up(client)
+    assert db.execute("SELECT consent_at FROM users").fetchone()[0] is not None
