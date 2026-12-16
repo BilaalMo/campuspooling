@@ -1,5 +1,5 @@
 # written before validation.py exists so these fail at first (tdd)
-from campuspool.validation import validate_name, validate_password
+from campuspool.validation import validate_email, validate_name, validate_password
 
 
 def test_normal_names_are_ok():
@@ -29,3 +29,13 @@ def test_password_needs_10_chars():
 def test_password_needs_a_letter_and_a_number():
     assert validate_password("onlyletters") is not None
     assert validate_password("1234567890") is not None
+
+
+def test_uni_email_is_ok():
+    assert validate_email("priya@cardiffmet.ac.uk") is None
+    assert validate_email("Priya@CardiffMet.ac.uk") is None
+
+
+def test_other_emails_are_rejected():
+    assert validate_email("priya@gmail.com") is not None
+    assert validate_email("") is not None

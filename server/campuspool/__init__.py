@@ -2,6 +2,9 @@
 import os
 
 from flask import Flask
+from flask_wtf.csrf import CSRFProtect
+
+csrf = CSRFProtect()
 
 
 def create_app(test_config=None):
@@ -16,8 +19,12 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
-    from . import db
+    # every form POST needs a csrf token now
+    csrf.init_app(app)
+
+    from . import auth, db
     db.init_app(app)
+    app.register_blueprint(auth.bp)
 
     @app.route("/health")
     def health():
