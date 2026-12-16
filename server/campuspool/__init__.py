@@ -1,4 +1,4 @@
-"""CampusPool app. create_app() so tests can make their own app."""
+"""CampusPool app. create_app() so tests can make their own app + database."""
 import os
 
 from flask import Flask
@@ -7,10 +7,17 @@ from flask import Flask
 def create_app(test_config=None):
     app = Flask(__name__)
 
-    # secret key comes from an env var when deployed
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
+    # secret key and db path come from env vars when deployed
+    server_folder = os.path.dirname(app.root_path)
+    app.config.update(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
+        DATABASE=os.environ.get("DATABASE", os.path.join(server_folder, "data", "campuspool.db")),
+    )
     if test_config:
         app.config.update(test_config)
+
+    from . import db
+    db.init_app(app)
 
     @app.route("/health")
     def health():
