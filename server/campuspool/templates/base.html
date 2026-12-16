@@ -8,7 +8,16 @@
 <body>
   <header>
     <a href="/">CampusPool</a>
-    <a href="/register">Sign up</a>
+    {% if g.user %}
+      <a href="/account">{{ g.user["name"] }}</a>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button>Log out</button>
+      </form>
+    {% else %}
+      <a href="/login">Log in</a>
+      <a href="/register">Sign up</a>
+    {% endif %}
   </header>
   <main>
     {% for message in get_flashed_messages() %}

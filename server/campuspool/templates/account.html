@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>My account</h1>
+  <p>Name: {{ g.user["name"] }}</p>
+  <p>Email: {{ g.user["email"] }}</p>
+  <p>You agreed to how we use your data on {{ g.user["consent_at"][:10] }}</p>
+{% endblock %}

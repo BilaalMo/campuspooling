@@ -1,14 +1,36 @@
-"""Sign up (log in comes next)."""
+"""Sign up, log in and log out."""
+import functools
 import sqlite3
 from datetime import datetime
 
 import bcrypt
-from flask import Blueprint, flash, redirect, render_template, request
+from flask import Blueprint, flash, g, redirect, render_template, request, session
 
 from .db import get_db
 from .validation import validate_email, validate_name, validate_password
 
 bp = Blueprint("auth", __name__)
+
+
+@bp.before_app_request
+def load_logged_in_user():
+    # runs before every request so templates and routes can use g.user
+    user_id = session.get("user_id")
+    if user_id is None:
+        g.user = None
+    else:
+        g.user = get_db().execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+
+
+def login_required(view):
+    # put @login_required on any page that needs an account
+    @functools.wraps(view)
+    def wrapped_view(**kwargs):
+        if g.user is None:
+            flash("Log in first")
+            return redirect("/login")
+        return view(**kwargs)
+    return wrapped_view
 
 
 @bp.route("/")
@@ -45,5 +67,35 @@ def register():
         error = "An account with that email already exists"
         return render_template("register.html", error=error, name=name, email=email), 400
 
-    flash("Account made!")
+    flash("Account made! You can log in now")
+    return redirect("/login")
+
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+    user = get_db().execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+
+    # same message for a wrong email or a wrong password so you cant tell who has an account
+    if user is None or not bcrypt.checkpw(password.encode(), user["password_hash"].encode()):
+        return render_template("login.html", error="Wrong email or password", email=email), 401
+
+    session.clear()  # fresh session every time someone logs in
+    session["user_id"] = user["id"]
     return redirect("/")
+
+
+@bp.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect("/login")
+
+
+@bp.route("/account")
+@login_required
+def account():
+    return render_template("account.html")
