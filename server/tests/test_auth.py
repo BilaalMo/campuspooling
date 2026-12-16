@@ -57,3 +57,14 @@ def test_no_consent_no_account(client, db):
 def test_consent_time_is_saved(client, db):
     sign_up(client)
     assert db.execute("SELECT consent_at FROM users").fetchone()[0] is not None
+
+
+def test_csrf_blocks_forms_without_a_token(tmp_path):
+    # csrf is turned off in the normal test app, so make one with it on
+    from campuspool import create_app
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "csrf.db")})
+    # a form that would be fine apart from the missing token
+    data = {"name": "Priya", "email": "priya@cardiffmet.ac.uk", "password": "carpool2026", "consent": "on"}
+    response = app.test_client().post("/register", data=data)
+    assert response.status_code == 400
+    assert b"CSRF" in response.data
