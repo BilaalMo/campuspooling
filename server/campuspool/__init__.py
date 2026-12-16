@@ -16,8 +16,9 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
-    from . import db
+    from . import auth, db
     db.init_app(app)
+    app.register_blueprint(auth.bp)
 
     @app.route("/health")
     def health():
