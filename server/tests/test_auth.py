@@ -31,3 +31,15 @@ def test_same_email_twice_gets_a_message(client):
     response = sign_up(client, name="Someone Else")
     assert response.status_code == 400
     assert b"already exists" in response.data
+
+
+def test_gmail_cant_sign_up(client, db):
+    response = sign_up(client, email="priya@gmail.com")
+    assert response.status_code == 400
+    assert b"university email" in response.data
+
+
+def test_email_case_doesnt_make_a_second_account(client):
+    sign_up(client)
+    response = sign_up(client, email="PRIYA@cardiffmet.ac.uk")
+    assert b"already exists" in response.data

@@ -5,7 +5,7 @@ import bcrypt
 from flask import Blueprint, flash, redirect, render_template, request
 
 from .db import get_db
-from .validation import validate_name, validate_password
+from .validation import validate_email, validate_name, validate_password
 
 bp = Blueprint("auth", __name__)
 
@@ -21,12 +21,11 @@ def register():
         return render_template("register.html")
 
     name = request.form.get("name", "").strip()
-    email = request.form.get("email", "").strip()
+    # lowercase so A@x and a@x count as the same account
+    email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
 
-    error = validate_name(name) or validate_password(password)
-    if error is None and email == "":
-        error = "Email is required"
+    error = validate_name(name) or validate_email(email) or validate_password(password)
     if error:
         return render_template("register.html", error=error, name=name, email=email), 400
 

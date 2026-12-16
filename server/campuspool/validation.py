@@ -17,3 +17,12 @@ def validate_password(password):
     if not (has_letter and has_number):
         return "Password needs at least one letter and one number"
     return None
+
+
+def validate_email(email):
+    # only cardiff met students can sign up
+    if email is None or email.strip() == "":
+        return "Email is required"
+    if not email.strip().lower().endswith("@cardiffmet.ac.uk"):
+        return "Please use your university email (@cardiffmet.ac.uk)"
+    return None
