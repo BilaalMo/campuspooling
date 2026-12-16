@@ -7,8 +7,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY campuspool ./campuspool
 
-# dont run as root
-RUN useradd --create-home appuser
+# dont run as root. appuser needs to own data/ or it cant make the database
+RUN useradd --create-home appuser && mkdir /app/data && chown appuser /app/data
 USER appuser
 
 EXPOSE 5000
