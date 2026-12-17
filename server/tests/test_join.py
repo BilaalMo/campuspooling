@@ -77,3 +77,20 @@ def test_seats_left_goes_down(client):
 def test_joining_a_missing_lift_is_404(client):
     log_in_as_passenger(client)
     assert client.post("/lifts/99/join").status_code == 404
+
+
+def test_can_leave_a_lift(client, db):
+    driver_posts_a_lift(client)
+    log_in_as_passenger(client)
+    client.post("/lifts/1/join")
+    assert b"Leave</button>" in client.get("/").data
+    client.post("/lifts/1/leave")
+    assert db.execute("SELECT COUNT(*) FROM bookings").fetchone()[0] == 0
+    assert b"3 of 3 seats left" in client.get("/").data
+
+
+def test_leaving_a_lift_you_werent_on(client):
+    driver_posts_a_lift(client)
+    log_in_as_passenger(client)
+    response = client.post("/lifts/1/leave", follow_redirects=True)
+    assert b"weren&#39;t on that lift" in response.data

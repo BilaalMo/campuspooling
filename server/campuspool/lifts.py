@@ -56,3 +56,16 @@ def join_lift(lift_id):
         db.execute("INSERT INTO bookings (lift_id, passenger_id) VALUES (?, ?)", (lift_id, g.user["id"]))
         flash("You joined the lift")
     return redirect("/")
+
+
+@bp.route("/lifts/<int:lift_id>/leave", methods=["POST"])
+@login_required
+def leave_lift(lift_id):
+    deleted = get_db().execute(
+        "DELETE FROM bookings WHERE lift_id = ? AND passenger_id = ?", (lift_id, g.user["id"])
+    ).rowcount
+    if deleted:
+        flash("You left the lift")
+    else:
+        flash("You weren't on that lift")
+    return redirect("/")
