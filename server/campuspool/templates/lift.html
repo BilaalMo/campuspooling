@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ lift["from_place"] }} to {{ lift["to_place"] }}</h1>
+  <p>{{ lift["leave_at"].replace("T", " ") }}, driver {{ lift["driver"] }}</p>
+
+  <h2>Chat</h2>
+  {% for message in messages %}
+    <p><strong>{{ message["sender"] }}:</strong> {{ message["body"] }}</p>
+  {% else %}
+    <p>No messages yet.</p>
+  {% endfor %}
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Message <input name="body" required></label>
+    <button>Send</button>
+  </form>
+{% endblock %}

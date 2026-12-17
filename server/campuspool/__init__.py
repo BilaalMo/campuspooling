@@ -22,10 +22,11 @@ def create_app(test_config=None):
     # every form POST needs a csrf token now
     csrf.init_app(app)
 
-    from . import auth, db, lifts
+    from . import auth, chat, db, lifts
     db.init_app(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(lifts.bp)
+    app.register_blueprint(chat.bp)
 
     # friendlier pages than the default flask ones
     @app.errorhandler(404)
