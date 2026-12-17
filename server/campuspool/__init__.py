@@ -1,7 +1,7 @@
 """CampusPool app. create_app() so tests can make their own app + database."""
 import os
 
-from flask import Flask
+from flask import Flask, render_template
 from flask_wtf.csrf import CSRFProtect
 
 csrf = CSRFProtect()
@@ -26,6 +26,15 @@ def create_app(test_config=None):
     db.init_app(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(lifts.bp)
+
+    # friendlier pages than the default flask ones
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("404.html"), 404
+
+    @app.errorhandler(500)
+    def server_error(error):
+        return render_template("500.html"), 500
 
     @app.route("/health")
     def health():
