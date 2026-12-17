@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CampusPool</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header>
-    <a href="/">CampusPool</a>
+    <a href="/" class="logo">CampusPool</a>
     {% if g.user %}
       <a href="/account">{{ g.user["name"] }}</a>
       <form method="post" action="/logout">
@@ -21,7 +22,7 @@
   </header>
   <main>
     {% for message in get_flashed_messages() %}
-      <p>{{ message }}</p>
+      <p class="flash">{{ message }}</p>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
