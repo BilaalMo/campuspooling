@@ -36,10 +36,16 @@ def login_required(view):
 @bp.route("/")
 def home():
     lifts = get_db().execute(
-        "SELECT lifts.*, users.name AS driver FROM lifts JOIN users ON users.id = lifts.driver_id"
-        " ORDER BY leave_at"
+        "SELECT lifts.*, users.name AS driver,"
+        " lifts.seats - (SELECT COUNT(*) FROM bookings WHERE bookings.lift_id = lifts.id) AS seats_left"
+        " FROM lifts JOIN users ON users.id = lifts.driver_id ORDER BY leave_at"
     ).fetchall()
-    return render_template("home.html", lifts=lifts)
+    # lifts the logged in user is already on, so the page can show Leave instead of Join
+    my_lifts = set()
+    if g.user:
+        rows = get_db().execute("SELECT lift_id FROM bookings WHERE passenger_id = ?", (g.user["id"],))
+        my_lifts = {row["lift_id"] for row in rows}
+    return render_template("home.html", lifts=lifts, my_lifts=my_lifts)
 
 
 @bp.route("/register", methods=["GET", "POST"])

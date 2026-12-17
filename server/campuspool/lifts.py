@@ -1,5 +1,5 @@
-"""Posting lifts."""
-from flask import Blueprint, flash, g, redirect, render_template, request
+"""Posting and joining lifts."""
+from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from .auth import login_required
 from .db import get_db
@@ -30,4 +30,42 @@ def new_lift():
         (g.user["id"], from_place, to_place, leave_at, int(seats)),
     )
     flash("Lift posted")
+    return redirect("/")
+
+
+@bp.route("/lifts/<int:lift_id>/join", methods=["POST"])
+@login_required
+def join_lift(lift_id):
+    db = get_db()
+    lift = db.execute("SELECT * FROM lifts WHERE id = ?", (lift_id,)).fetchone()
+    if lift is None:
+        abort(404)
+
+    taken = db.execute("SELECT COUNT(*) FROM bookings WHERE lift_id = ?", (lift_id,)).fetchone()[0]
+    already = db.execute(
+        "SELECT 1 FROM bookings WHERE lift_id = ? AND passenger_id = ?", (lift_id, g.user["id"])
+    ).fetchone()
+
+    if lift["driver_id"] == g.user["id"]:
+        flash("You can't join your own lift")
+    elif already:
+        flash("You're already on this lift")
+    elif taken >= lift["seats"]:
+        flash("Sorry, that lift is full")
+    else:
+        db.execute("INSERT INTO bookings (lift_id, passenger_id) VALUES (?, ?)", (lift_id, g.user["id"]))
+        flash("You joined the lift")
+    return redirect("/")
+
+
+@bp.route("/lifts/<int:lift_id>/leave", methods=["POST"])
+@login_required
+def leave_lift(lift_id):
+    deleted = get_db().execute(
+        "DELETE FROM bookings WHERE lift_id = ? AND passenger_id = ?", (lift_id, g.user["id"])
+    ).rowcount
+    if deleted:
+        flash("You left the lift")
+    else:
+        flash("You weren't on that lift")
     return redirect("/")
