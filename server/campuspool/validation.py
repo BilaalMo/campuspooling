@@ -1,4 +1,5 @@
 """Checks for form input. Each one returns an error message, or None if its fine."""
+from datetime import datetime
 
 
 def validate_name(name):
@@ -25,4 +26,34 @@ def validate_email(email):
         return "Email is required"
     if not email.strip().lower().endswith("@cardiffmet.ac.uk"):
         return "Please use your university email (@cardiffmet.ac.uk)"
+    return None
+
+
+def validate_place(place):
+    if place is None or place.strip() == "":
+        return "Fill in where from and where to"
+    if len(place.strip()) > 60:
+        return "Place names must be 60 characters or less"
+    return None
+
+
+def validate_leave_at(leave_at, now=None):
+    # browser sends datetime-local as 2027-01-11T08:30
+    try:
+        when = datetime.strptime(leave_at, "%Y-%m-%dT%H:%M")
+    except (TypeError, ValueError):
+        return "Pick a date and time"
+    if when <= (now or datetime.now()):
+        return "That time has already gone"
+    return None
+
+
+def validate_seats(seats):
+    try:
+        seats = int(seats)
+    except (TypeError, ValueError):
+        return "Seats must be a number"
+    # 7 is the most a normal car can take
+    if seats < 1 or seats > 7:
+        return "Seats must be between 1 and 7"
     return None

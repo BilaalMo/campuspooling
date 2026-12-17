@@ -30,7 +30,24 @@ def test_empty_box_is_rejected(client):
     log_in(client)
     response = post_lift(client, from_place="")
     assert response.status_code == 400
-    assert b"Fill in every box" in response.data
+    assert b"Fill in where from and where to" in response.data
+
+
+def test_lift_in_the_past_is_rejected(client, db):
+    sign_up(client)
+    log_in(client)
+    response = post_lift(client, leave_at="2020-01-01T09:00")
+    assert response.status_code == 400
+    assert b"already gone" in response.data
+    assert db.execute("SELECT COUNT(*) FROM lifts").fetchone()[0] == 0
+
+
+def test_form_keeps_what_you_typed_after_an_error(client):
+    sign_up(client)
+    log_in(client)
+    response = post_lift(client, seats="12")
+    assert b"between 1 and 7" in response.data
+    assert b'value="Canton"' in response.data
 
 
 def test_home_says_when_there_are_no_lifts(client):

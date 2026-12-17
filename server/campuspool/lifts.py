@@ -3,6 +3,7 @@ from flask import Blueprint, flash, g, redirect, render_template, request
 
 from .auth import login_required
 from .db import get_db
+from .validation import validate_leave_at, validate_place, validate_seats
 
 bp = Blueprint("lifts", __name__)
 
@@ -18,9 +19,11 @@ def new_lift():
     leave_at = request.form.get("leave_at", "")
     seats = request.form.get("seats", "")
 
-    # TODO proper checks (date in the past, silly seat numbers)
-    if not from_place or not to_place or not leave_at or not seats:
-        return render_template("new_lift.html", error="Fill in every box"), 400
+    error = (validate_place(from_place) or validate_place(to_place)
+             or validate_leave_at(leave_at) or validate_seats(seats))
+    if error:
+        # send back what they typed so they dont have to fill it all in again
+        return render_template("new_lift.html", error=error, form=request.form), 400
 
     get_db().execute(
         "INSERT INTO lifts (driver_id, from_place, to_place, leave_at, seats) VALUES (?, ?, ?, ?, ?)",
