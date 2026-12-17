@@ -1,5 +1,5 @@
 """Chat on a lift so the driver and passengers can sort out pick up."""
-from flask import Blueprint, abort, g, redirect, render_template, request
+from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from .auth import login_required
 from .db import get_db
@@ -19,10 +19,20 @@ def lift_page(lift_id):
     if lift is None:
         abort(404)
 
-    # TODO only the driver and people on the lift should see this
+    # only the driver and people on the lift can see the chat
+    on_lift = db.execute(
+        "SELECT 1 FROM bookings WHERE lift_id = ? AND passenger_id = ?", (lift_id, g.user["id"])
+    ).fetchone()
+    if lift["driver_id"] != g.user["id"] and not on_lift:
+        abort(403)
+
     if request.method == "POST":
         body = request.form.get("body", "").strip()
-        if body:
+        if not body:
+            flash("Message can't be empty")
+        elif len(body) > 300:
+            flash("Keep messages under 300 characters")
+        else:
             db.execute(
                 "INSERT INTO messages (lift_id, sender_id, body) VALUES (?, ?, ?)",
                 (lift_id, g.user["id"], body),

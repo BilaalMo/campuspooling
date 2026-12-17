@@ -5,14 +5,14 @@
 
   <h2>Chat</h2>
   {% for message in messages %}
-    <p><strong>{{ message["sender"] }}:</strong> {{ message["body"] }}</p>
+    <p><strong>{{ message["sender"] }}:</strong> {{ message["body"] }} <small>{{ message["created_at"][11:16] }}</small></p>
   {% else %}
     <p>No messages yet.</p>
   {% endfor %}
 
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label>Message <input name="body" required></label>
+    <label>Message <input name="body" maxlength="300" required></label>
     <button>Send</button>
   </form>
 {% endblock %}
