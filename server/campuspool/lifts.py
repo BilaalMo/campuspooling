@@ -1,4 +1,4 @@
-"""Posting lifts."""
+"""Posting and joining lifts."""
 from flask import Blueprint, flash, g, redirect, render_template, request
 
 from .auth import login_required
@@ -30,4 +30,16 @@ def new_lift():
         (g.user["id"], from_place, to_place, leave_at, int(seats)),
     )
     flash("Lift posted")
+    return redirect("/")
+
+
+@bp.route("/lifts/<int:lift_id>/join", methods=["POST"])
+@login_required
+def join_lift(lift_id):
+    # TODO stop people joining their own lift / a full one
+    get_db().execute(
+        "INSERT INTO bookings (lift_id, passenger_id) VALUES (?, ?)",
+        (lift_id, g.user["id"]),
+    )
+    flash("You joined the lift")
     return redirect("/")

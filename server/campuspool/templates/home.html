@@ -8,6 +8,12 @@
     <div class="lift">
       <strong>{{ lift["from_place"] }} to {{ lift["to_place"] }}</strong>
       <p>{{ lift["leave_at"].replace("T", " ") }}, {{ lift["seats"] }} seats, driver {{ lift["driver"] }}</p>
+      {% if g.user %}
+        <form method="post" action="/lifts/{{ lift['id'] }}/join">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button>Join</button>
+        </form>
+      {% endif %}
     </div>
   {% else %}
     <p>No lifts posted yet.</p>
