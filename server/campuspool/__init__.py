@@ -22,9 +22,10 @@ def create_app(test_config=None):
     # every form POST needs a csrf token now
     csrf.init_app(app)
 
-    from . import auth, db
+    from . import auth, db, lifts
     db.init_app(app)
     app.register_blueprint(auth.bp)
+    app.register_blueprint(lifts.bp)
 
     @app.route("/health")
     def health():

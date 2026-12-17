@@ -6,3 +6,13 @@ CREATE TABLE IF NOT EXISTS users (
   consent_at    TEXT NOT NULL,
   created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS lifts (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  driver_id  INTEGER NOT NULL REFERENCES users (id),
+  from_place TEXT NOT NULL,
+  to_place   TEXT NOT NULL,
+  leave_at   TEXT NOT NULL,
+  seats      INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
