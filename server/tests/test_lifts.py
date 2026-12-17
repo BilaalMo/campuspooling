@@ -31,3 +31,17 @@ def test_empty_box_is_rejected(client):
     response = post_lift(client, from_place="")
     assert response.status_code == 400
     assert b"Fill in every box" in response.data
+
+
+def test_home_says_when_there_are_no_lifts(client):
+    assert b"No lifts posted yet" in client.get("/").data
+
+
+def test_posted_lift_shows_on_home_page(client):
+    sign_up(client)
+    log_in(client)
+    post_lift(client)
+    page = client.get("/").data
+    assert b"Canton to Cardiff Met Llandaff" in page
+    assert b"2027-01-11 08:30" in page
+    assert b"driver Priya" in page
