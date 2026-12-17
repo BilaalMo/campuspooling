@@ -61,4 +61,5 @@ def test_posted_lift_shows_on_home_page(client):
     page = client.get("/").data
     assert b"Canton to Cardiff Met Llandaff" in page
     assert b"2027-01-11 08:30" in page
+    assert b"3 of 3 seats left" in page
     assert b"driver Priya" in page

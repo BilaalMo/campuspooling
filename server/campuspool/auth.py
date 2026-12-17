@@ -36,8 +36,9 @@ def login_required(view):
 @bp.route("/")
 def home():
     lifts = get_db().execute(
-        "SELECT lifts.*, users.name AS driver FROM lifts JOIN users ON users.id = lifts.driver_id"
-        " ORDER BY leave_at"
+        "SELECT lifts.*, users.name AS driver,"
+        " lifts.seats - (SELECT COUNT(*) FROM bookings WHERE bookings.lift_id = lifts.id) AS seats_left"
+        " FROM lifts JOIN users ON users.id = lifts.driver_id ORDER BY leave_at"
     ).fetchall()
     return render_template("home.html", lifts=lifts)
 
