@@ -10,6 +10,7 @@
   <header>
     <a href="/" class="logo">CampusPool</a>
     {% if g.user %}
+      <a href="/lifts/new">Post a lift</a>
       <a href="/account">{{ g.user["name"] }}</a>
       <form method="post" action="/logout">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

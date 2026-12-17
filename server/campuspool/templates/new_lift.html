@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Post a lift</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>From <input name="from_place" value="{{ form.from_place if form else '' }}" required></label>
+    <label>To <input name="to_place" value="{{ form.to_place if form else 'Cardiff Met Llandaff' }}" required></label>
+    <label>Leaving at
+      <input name="leave_at" type="datetime-local" value="{{ form.leave_at if form else '' }}" required>
+    </label>
+    <label>Seats <input name="seats" type="number" min="1" max="7" value="{{ form.seats if form else '' }}" required></label>
+    <button>Post lift</button>
+  </form>
+{% endblock %}

@@ -2,4 +2,14 @@
 {% block content %}
   <h1>CampusPool</h1>
   <p>Lifts to campus with other Cardiff Met students.</p>
+
+  <h2>Lifts</h2>
+  {% for lift in lifts %}
+    <div class="lift">
+      <strong>{{ lift["from_place"] }} to {{ lift["to_place"] }}</strong>
+      <p>{{ lift["leave_at"].replace("T", " ") }}, {{ lift["seats"] }} seats, driver {{ lift["driver"] }}</p>
+    </div>
+  {% else %}
+    <p>No lifts posted yet.</p>
+  {% endfor %}
 {% endblock %}

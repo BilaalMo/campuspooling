@@ -1,0 +1,33 @@
+"""Posting lifts."""
+from flask import Blueprint, flash, g, redirect, render_template, request
+
+from .auth import login_required
+from .db import get_db
+from .validation import validate_leave_at, validate_place, validate_seats
+
+bp = Blueprint("lifts", __name__)
+
+
+@bp.route("/lifts/new", methods=["GET", "POST"])
+@login_required
+def new_lift():
+    if request.method == "GET":
+        return render_template("new_lift.html")
+
+    from_place = request.form.get("from_place", "").strip()
+    to_place = request.form.get("to_place", "").strip()
+    leave_at = request.form.get("leave_at", "")
+    seats = request.form.get("seats", "")
+
+    error = (validate_place(from_place) or validate_place(to_place)
+             or validate_leave_at(leave_at) or validate_seats(seats))
+    if error:
+        # send back what they typed so they dont have to fill it all in again
+        return render_template("new_lift.html", error=error, form=request.form), 400
+
+    get_db().execute(
+        "INSERT INTO lifts (driver_id, from_place, to_place, leave_at, seats) VALUES (?, ?, ?, ?, ?)",
+        (g.user["id"], from_place, to_place, leave_at, int(seats)),
+    )
+    flash("Lift posted")
+    return redirect("/")
