@@ -1,8 +1,9 @@
+
 """CampusPool app. create_app() so tests can make their own app + database."""
 import os
 
 from flask import Flask, render_template
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFProtect, CSRFError
 
 csrf = CSRFProtect()
 
@@ -36,6 +37,14 @@ def create_app(test_config=None):
     @app.errorhandler(403)
     def forbidden(error):
         return render_template("403.html"), 403
+
+    @app.errorhandler(405)
+    def method_not_allowed(error):
+        return render_template("405.html"), 405
+
+    @app.errorhandler(CSRFError)
+    def csrf_error(error):
+        return render_template("400.html"), 400
 
     @app.errorhandler(500)
     def server_error(error):
