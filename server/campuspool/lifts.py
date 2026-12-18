@@ -1,4 +1,6 @@
 """Posting and joining lifts."""
+from datetime import datetime
+
 from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from .auth import login_required
@@ -46,7 +48,9 @@ def join_lift(lift_id):
         "SELECT 1 FROM bookings WHERE lift_id = ? AND passenger_id = ?", (lift_id, g.user["id"])
     ).fetchone()
 
-    if lift["driver_id"] == g.user["id"]:
+    if lift["leave_at"] <= datetime.now().strftime("%Y-%m-%dT%H:%M"):
+        flash("That lift has already left")
+    elif lift["driver_id"] == g.user["id"]:
         flash("You can't join your own lift")
     elif already:
         flash("You're already on this lift")
