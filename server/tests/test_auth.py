@@ -1,3 +1,4 @@
+
 def sign_up(client, name="Priya", email="priya@outlook.cardiffmet.ac.uk", password="carpool2026", consent="on"):
     data = {"name": name, "email": email, "password": password}
     if consent:
@@ -68,4 +69,3 @@ def test_csrf_blocks_forms_without_a_token(tmp_path):
     response = app.test_client().post("/register", data=data)
     assert response.status_code == 400
     assert b"Form expired" in response.data
-    
