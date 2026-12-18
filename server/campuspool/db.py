@@ -22,7 +22,6 @@ def close_db(error=None):
 
 
 def init_db():
-    # make the tables if they dont exist yet
     db = get_db()
     schema = os.path.join(os.path.dirname(__file__), "schema.sql")
     with open(schema) as f:

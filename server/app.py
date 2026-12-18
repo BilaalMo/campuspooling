@@ -1,4 +1,3 @@
-# run locally with: python app.py
 import os
 
 from campuspool import create_app
