@@ -1,3 +1,4 @@
+
 from test_auth import sign_up
 
 
@@ -37,5 +38,25 @@ def test_log_out_clears_the_session(client):
     sign_up(client)
     log_in(client)
     client.post("/logout")
+    with client.session_transaction() as session:
+        assert "user_id" not in session
+
+
+def test_long_password_does_not_crash_login(client):
+    sign_up(client)
+    response = log_in(client, password="a" * 73)
+    assert response.status_code == 401
+    assert b"Wrong email or password" in response.data
+
+    with client.session_transaction() as session:
+        assert "user_id" not in session
+
+
+def test_long_unicode_password_does_not_crash_login(client):
+    sign_up(client)
+    response = log_in(client, password="é" * 37)
+    assert response.status_code == 401
+    assert b"Wrong email or password" in response.data
+
     with client.session_transaction() as session:
         assert "user_id" not in session

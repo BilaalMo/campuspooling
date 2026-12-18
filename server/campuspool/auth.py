@@ -1,3 +1,4 @@
+
 """Sign up, log in and log out."""
 import functools
 import sqlite3
@@ -40,11 +41,13 @@ def home():
         " lifts.seats - (SELECT COUNT(*) FROM bookings WHERE bookings.lift_id = lifts.id) AS seats_left"
         " FROM lifts JOIN users ON users.id = lifts.driver_id ORDER BY leave_at"
     ).fetchall()
+
     # lifts the logged in user is already on, so the page can show Leave instead of Join
     my_lifts = set()
     if g.user:
         rows = get_db().execute("SELECT lift_id FROM bookings WHERE passenger_id = ?", (g.user["id"],))
         my_lifts = {row["lift_id"] for row in rows}
+
     return render_template("home.html", lifts=lifts, my_lifts=my_lifts)
 
 
@@ -54,19 +57,23 @@ def register():
         return render_template("register.html")
 
     name = request.form.get("name", "").strip()
+
     # lowercase so A@x and a@x count as the same account
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
     consent = request.form.get("consent")  # "on" if ticked
 
     error = validate_name(name) or validate_email(email) or validate_password(password)
+
     if error is None and consent != "on":
         error = "You need to agree to how we use your data"
+
     if error:
         return render_template("register.html", error=error, name=name, email=email), 400
 
     # never store the real password, only the bcrypt hash
     password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+
     try:
         get_db().execute(
             "INSERT INTO users (name, email, password_hash, consent_at) VALUES (?, ?, ?, ?)",
@@ -90,8 +97,13 @@ def login():
     password = request.form.get("password", "")
     user = get_db().execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
 
-    # same message for a wrong email or a wrong password so you cant tell who has an account
-    if user is None or not bcrypt.checkpw(password.encode(), user["password_hash"].encode()):
+    # bcrypt only supports passwords up to 72 bytes
+    # use the same error message to avoid revealing account details
+    if (
+        len(password.encode()) > 72
+        or user is None
+        or not bcrypt.checkpw(password.encode(), user["password_hash"].encode())
+    ):
         return render_template("login.html", error="Wrong email or password", email=email), 401
 
     session.clear()  # fresh session every time someone logs in

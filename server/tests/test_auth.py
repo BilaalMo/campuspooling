@@ -67,4 +67,4 @@ def test_csrf_blocks_forms_without_a_token(tmp_path):
     data = {"name": "Priya", "email": "priya@cardiffmet.ac.uk", "password": "carpool2026", "consent": "on"}
     response = app.test_client().post("/register", data=data)
     assert response.status_code == 400
-    assert b"CSRF" in response.data
+    assert b"Form expired" in response.data
