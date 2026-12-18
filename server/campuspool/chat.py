@@ -44,4 +44,9 @@ def lift_page(lift_id):
         " WHERE lift_id = ? ORDER BY messages.id",
         (lift_id,),
     ).fetchall()
-    return render_template("lift.html", lift=lift, messages=messages)
+    passengers = db.execute(
+        "SELECT users.name FROM bookings JOIN users ON users.id = bookings.passenger_id"
+        " WHERE lift_id = ? ORDER BY bookings.id",
+        (lift_id,),
+    ).fetchall()
+    return render_template("lift.html", lift=lift, messages=messages, passengers=passengers)

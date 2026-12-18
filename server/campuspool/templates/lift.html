@@ -3,6 +3,20 @@
   <h1>{{ lift["from_place"] }} to {{ lift["to_place"] }}</h1>
   <p>{{ lift["leave_at"].replace("T", " ") }}, driver {{ lift["driver"] }}</p>
 
+  <h2>Passengers</h2>
+  {% for passenger in passengers %}
+    <p>{{ passenger["name"] }}</p>
+  {% else %}
+    <p>Nobody has joined yet.</p>
+  {% endfor %}
+
+  {% if g.user["id"] == lift["driver_id"] %}
+    <form method="post" action="/lifts/{{ lift['id'] }}/cancel">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button>Cancel this lift</button>
+    </form>
+  {% endif %}
+
   <h2>Chat</h2>
   {% for message in messages %}
     <p><strong>{{ message["sender"] }}:</strong> {{ message["body"] }} <small>{{ message["created_at"][11:16] }}</small></p>

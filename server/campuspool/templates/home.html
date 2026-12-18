@@ -18,6 +18,8 @@
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button>Join</button>
         </form>
+      {% elif lift["seats_left"] == 0 %}
+        <p><strong>Full</strong></p>
       {% endif %}
     </div>
   {% else %}

@@ -73,3 +73,20 @@ def leave_lift(lift_id):
     else:
         flash("You weren't on that lift")
     return redirect("/")
+
+
+@bp.route("/lifts/<int:lift_id>/cancel", methods=["POST"])
+@login_required
+def cancel_lift(lift_id):
+    db = get_db()
+    lift = db.execute("SELECT * FROM lifts WHERE id = ?", (lift_id,)).fetchone()
+    if lift is None:
+        abort(404)
+    if lift["driver_id"] != g.user["id"]:
+        abort(403)
+    # chat and bookings first, foreign keys wont let the lift go while they point at it
+    db.execute("DELETE FROM messages WHERE lift_id = ?", (lift_id,))
+    db.execute("DELETE FROM bookings WHERE lift_id = ?", (lift_id,))
+    db.execute("DELETE FROM lifts WHERE id = ?", (lift_id,))
+    flash("Lift cancelled")
+    return redirect("/")
