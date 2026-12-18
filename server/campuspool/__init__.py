@@ -15,15 +15,15 @@ def create_app(test_config=None):
     # secret key and db path come from env vars when deployed
     server_folder = os.path.dirname(app.root_path)
     app.config.update(
-        # no shared fallback key any more. if SECRET_KEY isnt set we make a random one,
-        # so nobody can forge a session (it just means everyone is logged out on restart)
+        # no fallback key. without SECRET_KEY we make a random one so nobody can forge a session
+        # (everyone just gets logged out on restart)
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
         DATABASE=os.environ.get("DATABASE", os.path.join(server_folder, "data", "campuspool.db")),
     )
     if test_config:
         app.config.update(test_config)
 
-    # every form POST needs a csrf token now
+    # every form POST needs a csrf token
     csrf.init_app(app)
 
     from . import auth, chat, db, lifts

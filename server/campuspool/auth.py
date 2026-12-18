@@ -24,7 +24,7 @@ def load_logged_in_user():
 
 
 def login_required(view):
-    # put @login_required on any page that needs an account
+    # sends logged out users to the log in page
     @functools.wraps(view)
     def wrapped_view(**kwargs):
         if g.user is None:

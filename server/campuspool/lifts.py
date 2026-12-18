@@ -84,7 +84,7 @@ def cancel_lift(lift_id):
         abort(404)
     if lift["driver_id"] != g.user["id"]:
         abort(403)
-    # chat and bookings first, foreign keys wont let the lift go while they point at it
+    # delete chat and bookings first, the foreign keys block deleting a lift that still has them
     db.execute("DELETE FROM messages WHERE lift_id = ?", (lift_id,))
     db.execute("DELETE FROM bookings WHERE lift_id = ?", (lift_id,))
     db.execute("DELETE FROM lifts WHERE id = ?", (lift_id,))

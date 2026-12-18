@@ -1,4 +1,3 @@
-# shared test setup, pytest picks this up automatically
 import sqlite3
 
 import pytest
