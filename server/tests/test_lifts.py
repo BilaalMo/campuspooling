@@ -1,10 +1,16 @@
+from datetime import datetime, timedelta
+
 from test_auth import sign_up
 from test_login import log_in
 
 
+# a week from now so the tests dont start failing once a fixed date has gone
+NEXT_WEEK = (datetime.now() + timedelta(days=7)).replace(hour=8, minute=30).strftime("%Y-%m-%dT%H:%M")
+
+
 def post_lift(client, **changes):
     data = {"from_place": "Canton", "to_place": "Cardiff Met Llandaff",
-            "leave_at": "2027-01-11T08:30", "seats": "3"}
+            "leave_at": NEXT_WEEK, "seats": "3"}
     data.update(changes)
     return client.post("/lifts/new", data=data)
 
@@ -60,6 +66,6 @@ def test_posted_lift_shows_on_home_page(client):
     post_lift(client)
     page = client.get("/").data
     assert b"Canton to Cardiff Met Llandaff" in page
-    assert b"2027-01-11 08:30" in page
+    assert NEXT_WEEK.replace("T", " ").encode() in page
     assert b"3 of 3 seats left" in page
     assert b"driver Priya" in page
