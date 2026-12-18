@@ -10,6 +10,8 @@ def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(current_app.config["DATABASE"], isolation_level=None)  # autocommit
         g.db.row_factory = sqlite3.Row  # so we can do row["name"]
+        # sqlite ignores REFERENCES unless you turn this on for every connection
+        g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
 
 
