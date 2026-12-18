@@ -39,7 +39,9 @@ def home():
     lifts = get_db().execute(
         "SELECT lifts.*, users.name AS driver,"
         " lifts.seats - (SELECT COUNT(*) FROM bookings WHERE bookings.lift_id = lifts.id) AS seats_left"
-        " FROM lifts JOIN users ON users.id = lifts.driver_id ORDER BY leave_at"
+        " FROM lifts JOIN users ON users.id = lifts.driver_id"
+        " WHERE leave_at > ? ORDER BY leave_at",
+        (datetime.now().strftime("%Y-%m-%dT%H:%M"),),  # only lifts that havent left yet
     ).fetchall()
 
     # lifts the logged in user is already on, so the page can show Leave instead of Join

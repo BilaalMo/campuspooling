@@ -94,3 +94,29 @@ def test_leaving_a_lift_you_werent_on(client):
     log_in_as_passenger(client)
     response = client.post("/lifts/1/leave", follow_redirects=True)
     assert b"weren&#39;t on that lift" in response.data
+
+
+def add_old_lift(db):
+    # straight into the db because the form wont let you post a lift in the past
+    db.execute(
+        "INSERT INTO lifts (driver_id, from_place, to_place, leave_at, seats)"
+        " VALUES (1, 'Roath', 'Llandaff', '2020-01-01T09:00', 3)"
+    )
+    db.commit()
+
+
+def test_cant_join_a_lift_that_has_left(client, db):
+    driver_posts_a_lift(client)
+    add_old_lift(db)
+    log_in_as_passenger(client)
+    response = client.post("/lifts/2/join", follow_redirects=True)
+    assert b"already left" in response.data
+    assert db.execute("SELECT COUNT(*) FROM bookings").fetchone()[0] == 0
+
+
+def test_old_lifts_dont_show_on_home(client, db):
+    driver_posts_a_lift(client)
+    add_old_lift(db)
+    page = client.get("/").data
+    assert b"Canton to Cardiff Met Llandaff" in page
+    assert b"Roath to Llandaff" not in page
