@@ -1,6 +1,7 @@
 
 """CampusPool app. create_app() so tests can make their own app + database."""
 import os
+import secrets
 
 from flask import Flask, render_template
 from flask_wtf.csrf import CSRFProtect, CSRFError
@@ -14,7 +15,9 @@ def create_app(test_config=None):
     # secret key and db path come from env vars when deployed
     server_folder = os.path.dirname(app.root_path)
     app.config.update(
-        SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
+        # no shared fallback key any more. if SECRET_KEY isnt set we make a random one,
+        # so nobody can forge a session (it just means everyone is logged out on restart)
+        SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
         DATABASE=os.environ.get("DATABASE", os.path.join(server_folder, "data", "campuspool.db")),
     )
     if test_config:
