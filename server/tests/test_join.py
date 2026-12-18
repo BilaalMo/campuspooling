@@ -11,8 +11,8 @@ def driver_posts_a_lift(client):
 
 
 def log_in_as_passenger(client):
-    sign_up(client, name="Tom", email="tom@cardiffmet.ac.uk")
-    log_in(client, email="tom@cardiffmet.ac.uk")
+    sign_up(client, name="Tom", email="tom@outlook.cardiffmet.ac.uk")
+    log_in(client, email="tom@outlook.cardiffmet.ac.uk")
 
 
 def test_need_to_log_in_to_join(client):
@@ -61,8 +61,8 @@ def test_cant_join_a_full_lift(client, db):
     log_in_as_passenger(client)
     client.post("/lifts/1/join")
     client.post("/logout")
-    sign_up(client, name="Sam", email="sam@cardiffmet.ac.uk")
-    log_in(client, email="sam@cardiffmet.ac.uk")
+    sign_up(client, name="Sam", email="sam@outlook.cardiffmet.ac.uk")
+    log_in(client, email="sam@outlook.cardiffmet.ac.uk")
     client.post("/lifts/1/join", follow_redirects=True)
     assert db.execute("SELECT COUNT(*) FROM bookings").fetchone()[0] == 1
 

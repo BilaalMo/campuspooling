@@ -14,4 +14,4 @@ def test_account_page_shows_your_details(client):
     response = client.get("/account")
     assert response.status_code == 200
     assert b"Priya" in response.data
-    assert b"priya@cardiffmet.ac.uk" in response.data
+    assert b"priya@outlook.cardiffmet.ac.uk" in response.data
