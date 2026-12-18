@@ -1,4 +1,4 @@
-def sign_up(client, name="Priya", email="priya@cardiffmet.ac.uk", password="carpool2026", consent="on"):
+def sign_up(client, name="Priya", email="priya@outlook.cardiffmet.ac.uk", password="carpool2026", consent="on"):
     data = {"name": name, "email": email, "password": password}
     if consent:
         data["consent"] = consent
@@ -12,7 +12,7 @@ def test_sign_up_page_loads(client):
 def test_sign_up_saves_the_user(client, db):
     response = sign_up(client)
     assert response.status_code == 302
-    user = db.execute("SELECT * FROM users WHERE email = 'priya@cardiffmet.ac.uk'").fetchone()
+    user = db.execute("SELECT * FROM users WHERE email = 'priya@outlook.cardiffmet.ac.uk'").fetchone()
     assert user["name"] == "Priya"
 
 
@@ -44,7 +44,7 @@ def test_gmail_cant_sign_up(client, db):
 
 def test_email_case_doesnt_make_a_second_account(client):
     sign_up(client)
-    response = sign_up(client, email="PRIYA@cardiffmet.ac.uk")
+    response = sign_up(client, email="PRIYA@outlook.cardiffmet.ac.uk")
     assert b"already exists" in response.data
 
 
@@ -64,7 +64,8 @@ def test_csrf_blocks_forms_without_a_token(tmp_path):
     from campuspool import create_app
     app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "csrf.db")})
     # a form that would be fine apart from the missing token
-    data = {"name": "Priya", "email": "priya@cardiffmet.ac.uk", "password": "carpool2026", "consent": "on"}
+    data = {"name": "Priya", "email": "priya@outlook.cardiffmet.ac.uk", "password": "carpool2026", "consent": "on"}
     response = app.test_client().post("/register", data=data)
     assert response.status_code == 400
     assert b"Form expired" in response.data
+    

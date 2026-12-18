@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block content %}
   <h1>Sign up</h1>
@@ -5,7 +6,12 @@
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Name <input name="name" value="{{ name or '' }}" required></label>
-    <label>Email <input name="email" type="email" value="{{ email or '' }}" required></label>
+    <label>
+      University email
+      <input name="email" type="email" value="{{ email or '' }}"
+             placeholder="st12345678@outlook.cardiffmet.ac.uk" required>
+    </label>
+    <p>Please use your @outlook.cardiffmet.ac.uk student email address.</p>
     <label>Password <input name="password" type="password" required></label>
     <label>
       <input type="checkbox" name="consent">

@@ -2,7 +2,7 @@
 from test_auth import sign_up
 
 
-def log_in(client, email="priya@cardiffmet.ac.uk", password="carpool2026"):
+def log_in(client, email="priya@outlook.cardiffmet.ac.uk", password="carpool2026"):
     return client.post("/login", data={"email": email, "password": password})
 
 
@@ -21,7 +21,7 @@ def test_can_log_in_after_signing_up(client):
 def test_wrong_password_and_unknown_email_get_the_same_message(client):
     sign_up(client)
     wrong_password = log_in(client, password="wrongpass123")
-    no_account = log_in(client, email="nobody@cardiffmet.ac.uk")
+    no_account = log_in(client, email="nobody@outlook.cardiffmet.ac.uk")
     assert wrong_password.status_code == 401
     assert no_account.status_code == 401
     assert b"Wrong email or password" in wrong_password.data

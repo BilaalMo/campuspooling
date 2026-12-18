@@ -24,8 +24,8 @@ def validate_email(email):
     # only cardiff met students can sign up
     if email is None or email.strip() == "":
         return "Email is required"
-    if not email.strip().lower().endswith("@cardiffmet.ac.uk"):
-        return "Please use your university email (@cardiffmet.ac.uk)"
+    if not email.strip().lower().endswith("@outlook.cardiffmet.ac.uk"):
+        return "Please use your university email (@outlook.cardiffmet.ac.uk)"
     return None
 
 
